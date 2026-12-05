@@ -1,3 +1,4 @@
+import { bindText } from "../../i18n/bind";
 import { css, type FC } from "dreamland/core";
 import { createMenuCustom } from "@components/Menu";
 import { BookmarkPopup } from "@components/BookmarkPopup";
@@ -10,7 +11,7 @@ import { BookmarkEntry } from "../../services/ProfileService";
 export function BookmarkButton(this: FC<{ url: URL }>) {
 	return (
 		<button
-			aria-label="Bookmark this page"
+			aria-label={bindText("Bookmark this page")}
 			on:click={(e: MouseEvent) => {
 				e.stopPropagation();
 				e.preventDefault();

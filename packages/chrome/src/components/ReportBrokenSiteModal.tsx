@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { css, type FC } from "dreamland/core";
 import { Button } from "@components/Button";
 import { Icon } from "@components/Icon";
@@ -60,21 +61,21 @@ export function ReportBrokenSiteModal(
 
 			if (isSuccess) {
 				this.status = "success";
-				this.statusMessage = "Report sent successfully!";
+				this.statusMessage = t("Report sent successfully!");
 				setTimeout(() => {
 					close();
 				}, 1500);
 			} else {
 				this.status = "error";
 				this.statusMessage =
-					resp.error || "Failed to send report. Please try again.";
+					resp.error || t("Failed to send report. Please try again.");
 			}
 		} catch (error) {
 			this.status = "error";
 			this.statusMessage =
 				error instanceof Error
 					? error.message
-					: "Failed to send report. Please try again.";
+					: t("Failed to send report. Please try again.");
 		}
 	};
 
@@ -82,7 +83,7 @@ export function ReportBrokenSiteModal(
 		<div class="backdrop" on:click={close}>
 			<div class="modal" on:click={(e: Event) => e.stopPropagation()}>
 				<div class="header">
-					<span>Report Broken Site</span>
+					<span>{t("Report Broken Site")}</span>
 					<Button
 						variant="icon"
 						on:click={close}
@@ -96,26 +97,30 @@ export function ReportBrokenSiteModal(
 						.map((s) => s === "idle" || s === "loading")
 						.and(
 							<>
-								<p>Is this site not working correctly?</p>
-								<Input label="Page URL" value={use(this.url)} disabled={true} />
+								<p>{t("Is this site not working correctly?")}</p>
 								<Input
-									label="Scramjet Version"
+									label={t("Page URL")}
+									value={use(this.url)}
+									disabled={true}
+								/>
+								<Input
+									label={t("Scramjet Version")}
 									value={use(this.version)}
 									disabled={true}
 								/>
 								<Input
-									label="User Agent"
+									label={t("User Agent")}
 									value={use(this.ua)}
 									disabled={true}
 								/>
 								<Input
-									label="Email (optional)"
+									label={t("Email (optional)")}
 									value={use(this.email)}
 									disabled={use(this.status).map((s) => s === "loading")}
 								/>
 								<textarea
 									value={use(this.description)}
-									placeholder="Describe the issue..."
+									placeholder={t("Describe the issue...")}
 									disabled={use(this.status).map((s) => s === "loading")}
 								></textarea>
 							</>
@@ -147,7 +152,7 @@ export function ReportBrokenSiteModal(
 									on:click={close}
 									disabled={use(this.status).map((s) => s === "loading")}
 								>
-									Cancel
+									{t("Cancel")}
 								</Button>
 								<Button
 									variant="primary"
@@ -156,8 +161,8 @@ export function ReportBrokenSiteModal(
 								>
 									{use(this.status)
 										.map((s) => s === "loading")
-										.and("Sending...")
-										.or("Send Report")}
+										.and(t("Sending..."))
+										.or(t("Send Report"))}
 								</Button>
 							</>
 						)
@@ -165,8 +170,8 @@ export function ReportBrokenSiteModal(
 							<Button variant="primary" on:click={close}>
 								{use(this.status)
 									.map((s) => s === "success")
-									.and("Close")
-									.or("Try Again")}
+									.and(t("Close"))
+									.or(t("Try Again"))}
 							</Button>
 						)}
 				</div>

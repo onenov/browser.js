@@ -1,4 +1,3 @@
-import { PRODUCT_SHORTNAME } from "./consts";
 import type { Settings } from "./services/SettingsService";
 
 export type ThemeId =
@@ -65,7 +64,7 @@ export const THEMES: readonly ThemeDefinition[] = [
 		id: "light",
 		name: "Default Light",
 		appearance: "light",
-		description: `The default light theme for ${PRODUCT_SHORTNAME}.`,
+		description: "The default light theme for {product}.",
 		preview: {
 			toolbar: "#f6fcff",
 			field: "#e6f0f7",
@@ -124,7 +123,7 @@ export const THEMES: readonly ThemeDefinition[] = [
 		id: "dark",
 		name: "Default Dark",
 		appearance: "dark",
-		description: `The default dark theme for ${PRODUCT_SHORTNAME}.`,
+		description: "The default dark theme for {product}.",
 		preview: {
 			toolbar: "#1f2429",
 			field: "#131719",

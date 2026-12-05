@@ -1,3 +1,4 @@
+import type { ErrorPageCopy } from "../../../chrome/src/i18n";
 //@ts-expect-error
 import rawErrorHtml from "./errorpage.html";
 //@ts-expect-error
@@ -17,10 +18,26 @@ export function applyTheme(theme: ThemeDefinition) {
 	}`;
 }
 
+let copy: ErrorPageCopy;
+export function updateErrorLanguage(next: ErrorPageCopy) {
+	copy = next;
+	document.documentElement.lang = copy.language;
+	document.getElementById("errTitle")!.textContent = copy.title;
+	document.getElementById("description")!.textContent = copy.description;
+	document.getElementById("suggestions")!.textContent = copy.suggestions;
+	document.getElementById("reloadBtn")!.textContent = copy.reload;
+	document.getElementById("copyBtn")!.textContent = copy.copy;
+	document.getElementById("toggleBtn")!.textContent =
+		document.getElementById("details")!.style.display === "none"
+			? copy.show
+			: copy.hide;
+}
+
 export function loadErrorPage(errormeta: {
 	message: string;
 	stack: string;
 	theme: ThemeDefinition;
+	copy: ErrorPageCopy;
 }) {
 	let initialStyle = document.createElement("style");
 	initialStyle.innerHTML = rawErrorCss;
@@ -33,6 +50,7 @@ export function loadErrorPage(errormeta: {
 	document.open();
 	document.write(rawErrorHtml);
 	document.close();
+	updateErrorLanguage(errormeta.copy);
 
 	let reloadBtn = document.getElementById("reloadBtn")!;
 	let toggleBtn = document.getElementById("toggleBtn")!;
@@ -49,10 +67,10 @@ export function loadErrorPage(errormeta: {
 	toggleBtn.addEventListener("click", () => {
 		if (details.style.display === "none") {
 			details.style.display = "block";
-			toggleBtn.textContent = "Hide details";
+			toggleBtn.textContent = copy.hide;
 		} else {
 			details.style.display = "none";
-			toggleBtn.textContent = "Show details";
+			toggleBtn.textContent = copy.show;
 		}
 	});
 
@@ -67,10 +85,9 @@ export function loadErrorPage(errormeta: {
 		document.execCommand("copy");
 		document.body.removeChild(textarea);
 
-		const originalText = copyBtn.textContent;
-		copyBtn.textContent = "Copied!";
+		copyBtn.textContent = copy.copied;
 		setTimeout(() => {
-			copyBtn.textContent = originalText;
+			copyBtn.textContent = copy.copy;
 		}, 2000);
 	});
 }

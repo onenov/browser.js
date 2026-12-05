@@ -1,3 +1,4 @@
+import { listenForDocumentActions } from "./mcp-document";
 import { FrameSequence, InjectScramjetInit } from "./types";
 
 import {
@@ -45,6 +46,9 @@ function $injectLoad(init: InjectScramjetInit) {
 	wasm = Uint8Array.from(atob(self.WASM), (c) => c.charCodeAt(0));
 	delete (self as any).WASM;
 	setWasm(wasm);
+
+	if (typeof window !== "undefined" && chromeframe)
+		listenForDocumentActions(chromeframe);
 
 	const context = new ExecutionContextWrapper(self, init);
 	console.log("Execution Context Created", self);

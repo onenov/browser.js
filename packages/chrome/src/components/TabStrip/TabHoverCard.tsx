@@ -1,3 +1,4 @@
+import { bindText } from "../../i18n/bind";
 import { createDelegate, css, type FC } from "dreamland/core";
 import type { Tab } from "../../Tab/Tab";
 import { isFirefox } from "../../util";
@@ -18,12 +19,16 @@ export function TabHoverCard(
 					{isFirefox ? (
 						<div
 							style={use`background-image: -moz-element(#tab${tab.id})`}
-							alt="Tab screenshot"
+							alt={bindText("Tab screenshot")}
 							class="img"
 						></div>
 					) : (
 						use(tab.screenshot).and(
-							<img alt="Tab screenshot" src={tab.screenshot} class="img" />
+							<img
+								alt={bindText("Tab screenshot")}
+								src={tab.screenshot}
+								class="img"
+							/>
 						)
 					)}
 				</>

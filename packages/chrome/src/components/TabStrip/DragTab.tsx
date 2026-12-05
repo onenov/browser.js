@@ -1,3 +1,5 @@
+import { t } from "../../i18n";
+import { bindText } from "../../i18n/bind";
 import { css, type FC } from "dreamland/core";
 import type { Tab } from "../../Tab/Tab";
 import { createMenu, setContextMenu } from "@components/Menu";
@@ -12,7 +14,7 @@ import {
 	iconPin,
 } from "../../icons";
 import { Icon } from "@components/Icon";
-import { tabsService } from "../..";
+import { tabsService, settingsService } from "../..";
 import { easing } from "../../easing";
 
 type VisualTab = {
@@ -165,28 +167,28 @@ export function createMiddleClickCloseHandler(
 function buildTabContextMenu(tab: Tab, destroy: () => void) {
 	return [
 		{
-			label: "New tab to the right",
+			label: t("New tab to the right"),
 			icon: iconNew,
 			action: () => {
 				tabsService.newTabRight(tab);
 			},
 		},
 		{
-			label: "Reload",
+			label: t("Reload"),
 			icon: iconRefresh,
 			action: () => {
 				tab.reload();
 			},
 		},
 		{
-			label: "Duplicate",
+			label: t("Duplicate"),
 			icon: iconDuplicate,
 			action: () => {
 				tabsService.duplicateTab(tab);
 			},
 		},
 		{
-			label: tab.pinned ? "Unpin" : "Pin",
+			label: tab.pinned ? t("Unpin") : t("Pin"),
 			icon: iconPin,
 			action: () => {
 				if (tab.pinned) {
@@ -197,21 +199,21 @@ function buildTabContextMenu(tab: Tab, destroy: () => void) {
 			},
 		},
 		{
-			label: "Close",
+			label: t("Close"),
 			icon: iconClose,
 			action: () => {
 				destroy();
 			},
 		},
 		{
-			label: "Close other tabs",
+			label: t("Close other tabs"),
 			icon: iconTrash,
 			action: () => {
 				tabsService.closeOtherTabs(tab);
 			},
 		},
 		{
-			label: "Close tabs to the right",
+			label: t("Close tabs to the right"),
 			icon: iconCloseCircle,
 			action: () => {
 				tabsService.closeTabsToRight(tab);
@@ -247,7 +249,9 @@ export function DragTab(
 	const isVertical = orientation === "vertical";
 
 	const updateContextMenu = () => {
-		setContextMenu(this.root, buildTabContextMenu(this.tab, this.destroy));
+		setContextMenu(this.root, () =>
+			buildTabContextMenu(this.tab, this.destroy)
+		);
 	};
 
 	use(this.tab.pinned).listen(updateContextMenu);
@@ -366,7 +370,7 @@ export function DragTab(
 						.and(
 							<div class="favicon">
 								<img
-									alt="Tab icon"
+									alt={bindText("Tab icon")}
 									width="16"
 									height="16"
 									src={use(this.tab.icon)}
@@ -390,9 +394,10 @@ export function DragTab(
 								class="close"
 								type="button"
 								tabIndex={-1}
-								aria-label={use(this.tab.title).map(
-									(title) => `Close ${title}`
-								)}
+								aria-label={use(
+									this.tab.title,
+									settingsService.settings.language
+								).map(([title]) => t("Close {title}", { title: title ?? "" }))}
 								on:click={(e: MouseEvent) => {
 									e.stopPropagation();
 									this.destroy();
@@ -650,7 +655,9 @@ export function VerticalPinTile(
 	}>
 ) {
 	this.cx.mount = () => {
-		setContextMenu(this.root, buildTabContextMenu(this.tab, this.destroy));
+		setContextMenu(this.root, () =>
+			buildTabContextMenu(this.tab, this.destroy)
+		);
 	};
 
 	return (

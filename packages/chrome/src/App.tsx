@@ -1,3 +1,4 @@
+import { errorPageCopy, t } from "./i18n";
 import type { FC } from "dreamland/core";
 import { css } from "dreamland/core";
 import { TabStrip } from "@components/TabStrip/TabStrip";
@@ -123,6 +124,16 @@ export function App(
 	use(settingsService.settings.iconSet).listen(applyTweaks);
 	use(settingsService.settings.animations).listen(applyTweaks);
 	use(settingsService.settings.tabLayout).listen(applyLayout);
+	use(settingsService.settings.language).listen(() => {
+		for (const context of contexts) {
+			if (context.isErrorPage && context.alive())
+				void context.rpc.call("updateErrorLanguage", errorPageCopy());
+		}
+		for (const tab of tabsService.tabs) {
+			if (tab.url.protocol === INTERNAL_URL_PROTOCOL && tab.internalpage)
+				tab.renderInternalPage();
+		}
+	});
 	use(settingsService.settings.verticalTabJustify).listen(applyLayout);
 
 	this.cx.mount = () => {
@@ -283,7 +294,7 @@ export async function mount(): Promise<HTMLElement> {
 		let err = e as any;
 		app.replaceWith(
 			document.createTextNode(
-				`Error mounting: ${"message" in err ? err.message : err}`
+				t("Error mounting: {message}", { message: String(err?.message ?? err) })
 			)
 		);
 		console.error(err);

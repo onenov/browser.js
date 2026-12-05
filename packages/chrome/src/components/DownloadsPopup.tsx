@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { css, type FC } from "dreamland/core";
 import { Icon } from "@components/Icon";
 import { closeMenu } from "@components/Menu";
@@ -12,7 +13,7 @@ export function DownloadsPopup() {
 	return (
 		<div>
 			<div class="title">
-				<span>Recent Downloads</span>
+				<span>{t("Recent Downloads")}</span>
 				<div class="buttoniconcontainer">
 					<Button
 						variant="icon"
@@ -89,7 +90,7 @@ export function DownloadsPopup() {
 					closeMenu();
 				}}
 			>
-				<span>Full Download History</span>
+				<span>{t("Full Download History")}</span>
 				<div class="buttoniconcontainer">
 					<Icon icon={iconOpen}></Icon>
 				</div>

@@ -1,3 +1,5 @@
+import { t } from "../../i18n";
+import { bindText } from "../../i18n/bind";
 import { createDelegate, css, type FC, type Delegate } from "dreamland/core";
 import { setContextMenu } from "@components/Menu";
 import { INTERNAL_URL_PROTOCOL } from "../../consts";
@@ -85,9 +87,9 @@ export function Omnibox(
 	const handleClickOutside = () => deactivate();
 
 	this.cx.mount = () => {
-		setContextMenu(this.root, [
+		setContextMenu(this.root, () => [
 			{
-				label: "Select All",
+				label: t("Select All"),
 				action: () => {
 					this.selectContent();
 				},
@@ -284,7 +286,7 @@ export function Omnibox(
 				))}
 				{use(this.trendingSuggestions)
 					.map((s) => s.length > 0)
-					.and(<div class="spacertext">Trending searches</div>)}
+					.and(<div class="spacertext">{bindText("Trending searches")}</div>)}
 				{use(this.trendingSuggestions).mapEach((item) => (
 					<Suggestion
 						item={item}

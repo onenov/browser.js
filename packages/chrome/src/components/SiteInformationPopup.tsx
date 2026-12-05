@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { css, type FC } from "dreamland/core";
 import { type Tab } from "../Tab/Tab";
 import { splitUrl } from "../util";
@@ -28,7 +29,9 @@ export function SiteInformationPopup(this: FC<{ tab: Tab }>) {
 			</div>
 			<div class="content section">
 				<p>
-					Connection is protected by SSL for this site and forwarded over WISP
+					{t(
+						"Connection is protected by SSL for this site and forwarded over WISP"
+					)}
 				</p>
 			</div>
 			{/*<div class="footer section">

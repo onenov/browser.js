@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { css, type FC } from "dreamland/core";
 import { createMenu } from "@components/Menu";
 import { Icon } from "@components/Icon";
@@ -17,12 +18,12 @@ export function TopSiteButton(this: FC<{ entry: TopSiteEntry }>) {
 	const openMenu = (event: MouseEvent) => {
 		createMenu({ left: event.clientX, top: event.clientY }, [
 			{
-				label: "Open",
+				label: t("Open"),
 				icon: iconLink,
 				action: () => tabsService.activetab.pushNavigate(this.entry.url),
 			},
 			{
-				label: "Open in New Tab",
+				label: t("Open in New Tab"),
 				icon: iconOpen,
 				action: () => tabsService.newTab(this.entry.url),
 			},
@@ -59,8 +60,12 @@ export function TopSiteButton(this: FC<{ entry: TopSiteEntry }>) {
 					</div>
 					<button
 						class="context-menu-button"
-						title={`Open context menu for ${this.entry.title}`}
-						aria-label={`Open context menu for ${this.entry.title}`}
+						title={t("Open context menu for {title}", {
+							title: this.entry.title,
+						})}
+						aria-label={t("Open context menu for {title}", {
+							title: this.entry.title,
+						})}
 						on:click={openMenu}
 					>
 						<Icon icon={iconMore} width="1rem" height="1rem"></Icon>

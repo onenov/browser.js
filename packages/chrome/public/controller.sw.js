@@ -57,8 +57,8 @@
 					}
 					call(e, t, r = []) {
 						let o = this.counter++;
-						return new Promise((i, s) => {
-							(this.promiseCallbacks.set(o, { resolve: i, reject: s }),
+						return new Promise((i, n) => {
+							(this.promiseCallbacks.set(o, { resolve: i, reject: n }),
 								this.sendRaw(
 									{
 										[this.id]: {
@@ -79,8 +79,8 @@
 	function r(o) {
 		var i = t[o];
 		if (void 0 !== i) return i.exports;
-		var s = (t[o] = { exports: {} });
-		return (e[o](s, s.exports, r), s.exports);
+		var n = (t[o] = { exports: {} });
+		return (e[o](n, n.exports, r), n.exports);
 	}
 	((r.d = (e, t) => {
 		for (var o in t)
@@ -97,7 +97,7 @@
 		}));
 	var o = {};
 	((() => {
-		(r.r(o), r.d(o, { config: () => s, route: () => f, shouldRoute: () => u }));
+		(r.r(o), r.d(o, { config: () => n, route: () => g, shouldRoute: () => $ }));
 		var e = r(223);
 		let t = {};
 		addEventListener("message", (e) => {
@@ -115,7 +115,7 @@
 					"object" == typeof e.data.$sw$initRemoteTransport
 				) {
 					let { port: t, prefix: r } = e.data.$sw$initRemoteTransport,
-						o = d(new URL(r).pathname).then((e) => {
+						o = w(new URL(r).pathname).then((e) => {
 							e
 								? e.rpc.call("initRemoteTransport", t, [t])
 								: console.error(
@@ -138,8 +138,8 @@
 							sendSetCookie: async ({ cookies: e, options: r }) => {
 								let o = await self.clients.matchAll(),
 									i = [],
-									s = [],
-									n =
+									n = [],
+									s =
 										r?.destination === "document" ||
 										r?.destination === "iframe";
 								for (let a of o) {
@@ -148,33 +148,33 @@
 										a.postMessage({
 											$controller$setCookie: { cookies: e, options: r, id: o },
 										}),
-										n ||
-											s.push(
+										s ||
+											n.push(
 												new Promise((e) => {
 													t[o] = () => e(o);
 												})
 											));
 								}
-								if (s.length > 0) {
+								if (n.length > 0) {
 									let r,
-										n = !1,
-										a = new Promise((s) => {
+										s = !1,
+										a = new Promise((n) => {
 											r = setTimeout(() => {
-												if (!n) {
+												if (!s) {
 													let r = i.filter((e) => void 0 !== t[e]);
 													console.error(
 														`timed out waiting for set cookie response (deadlock?): cookies=${e.length} clients=${o.length} pending=${r.length}/${i.length} clientUrls=${o.map((e) => e.url).join(",")}`
 													);
 												}
-												s();
+												n();
 											}, 1e3);
 										});
 									try {
 										await Promise.race([
 											a,
-											Promise.any(s)
+											Promise.any(n)
 												.then(() => {
-													n = !0;
+													s = !0;
 												})
 												.catch(() => {}),
 										]);
@@ -197,51 +197,89 @@
 					this.rpc.call("ready", void 0));
 			}
 		}
-		let s = { prefix: "/~/sj/", reviveTimeout: 1e4 },
-			n = [],
-			a = new Map();
-		function l(e) {
+		let n = { reviveTimeout: 1e4 },
+			s = "$controller$sw",
+			a = new URL("/$controller$/prefixes", location.origin).href,
+			l = [],
+			c = !1,
+			d = (async () => {
+				try {
+					let e = await caches.open(s),
+						t = await e.match(a);
+					if (t) {
+						let e = await t.json();
+						if (Array.isArray(e)) for (let t of e) "string" == typeof t && f(t);
+					}
+				} catch (e) {
+					console.error("failed to load stored controller prefixes", e);
+				} finally {
+					c = !0;
+				}
+			})();
+		function f(e) {
 			return (
-				(e.startsWith(s.prefix) && e.slice(s.prefix.length).split("/")[0]) ||
-				null
+				!(!e || l.includes(e)) &&
+				(l.push(e), l.sort((e, t) => t.length - e.length), !0)
 			);
 		}
-		function d(e) {
-			let t = n.find((t) => e.startsWith(t.prefix));
-			if (t) return Promise.resolve(t);
-			let r = l(e);
-			return r
-				? new Promise((e) => {
-						let t = a.get(r),
-							o = !t;
-						t || ((t = []), a.set(r, t));
-						let i = setTimeout(() => {
-								let t = a.get(r);
-								if (t) {
-									let e = t.indexOf(n);
-									(-1 !== e && t.splice(e, 1), 0 === t.length && a.delete(r));
-								}
-								e(void 0);
-							}, s.reviveTimeout),
-							n = (t) => {
-								(clearTimeout(i), e(t));
-							};
-						(t.push(n), o && c(r));
-					})
-				: Promise.resolve(void 0);
+		async function u(e) {
+			if ((await d, f(e)))
+				try {
+					let e = await caches.open(s);
+					await e.put(
+						a,
+						new Response(JSON.stringify(l), {
+							headers: { "content-type": "application/json" },
+						})
+					);
+				} catch (e) {
+					console.error("failed to store controller prefix", e);
+				}
 		}
-		async function c(e) {
+		let p = [],
+			h = new Map();
+		function m(e) {
+			let t = l.find((t) => e.startsWith(t));
+			return (t && e.slice(t.length).split("/")[0]) || null;
+		}
+		async function w(e) {
+			let t = p.find((t) => e.startsWith(t.prefix));
+			if (t) return t;
+			await d;
+			let r = m(e);
+			if (r)
+				return new Promise((e) => {
+					let t = h.get(r),
+						o = !t;
+					t || ((t = []), h.set(r, t));
+					let i = setTimeout(() => {
+							let t = h.get(r);
+							if (t) {
+								let e = t.indexOf(s);
+								(-1 !== e && t.splice(e, 1), 0 === t.length && h.delete(r));
+							}
+							e(void 0);
+						}, n.reviveTimeout),
+						s = (t) => {
+							(clearTimeout(i), e(t));
+						};
+					(t.push(s), o && y(r));
+				});
+		}
+		async function y(e) {
 			for (let t of await self.clients.matchAll({ includeUncontrolled: !0 }))
 				t.postMessage({ $controller$swrevive: { id: e } });
 		}
-		function u(e) {
+		function $(e) {
+			if (!c) return !0;
 			let t = new URL(e.request.url);
-			return !!l(t.pathname) || n.some((e) => t.pathname.startsWith(e.prefix));
+			return !!m(t.pathname) || p.some((e) => t.pathname.startsWith(e.prefix));
 		}
-		async function f(e) {
+		async function g(e) {
 			try {
 				let t = new URL(e.request.url),
-					r = await d(t.pathname);
+					r = await w(t.pathname);
+				if (!r && !m(t.pathname)) return fetch(e.request);
 				if (!r)
 					return new Response(
 						"Proxy controller for this page is gone; reload the proxy page.",
@@ -249,8 +287,8 @@
 					);
 				let o = await clients.get(e.clientId),
 					i = [...e.request.headers],
-					s = e.request.body ? await e.request.arrayBuffer() : null,
-					n = await r.rpc.call(
+					n = e.request.body ? await e.request.arrayBuffer() : null,
+					s = await r.rpc.call(
 						"request",
 						{
 							rawUrl: e.request.url,
@@ -260,21 +298,21 @@
 							mode: e.request.mode,
 							referrer: e.request.referrer,
 							method: e.request.method,
-							body: s,
+							body: n,
 							cache: e.request.cache,
 							forceCrossOriginIsolated: !1,
 							initialHeaders: i,
 							rawClientUrl: o ? o.url : void 0,
 							clientId: e.clientId || e.resultingClientId,
 						},
-						s instanceof ReadableStream || s instanceof ArrayBuffer
-							? [s]
+						n instanceof ReadableStream || n instanceof ArrayBuffer
+							? [n]
 							: void 0
 					);
-				return new Response(n.body, {
-					status: n.status,
-					statusText: n.statusText,
-					headers: n.headers,
+				return new Response(s.body, {
+					status: s.status,
+					statusText: s.statusText,
+					headers: s.headers,
 				});
 			} catch (e) {
 				return (console.error("Service Worker error:", e), Response.error());
@@ -289,12 +327,17 @@
 			)
 				return;
 			let t = e.data.$controller$init,
-				r = n.findIndex((e) => e.id === t.id);
-			-1 !== r && n.splice(r, 1);
-			let o = new i(t.prefix, t.id, e.ports[0]);
-			n.push(o);
-			let s = a.get(t.id);
-			if (s) for (let e of (a.delete(t.id), s)) e(o);
+				r = t.basePrefix;
+			("string" != typeof r &&
+				t.prefix.endsWith(t.id + "/") &&
+				(r = t.prefix.slice(0, -(t.id.length + 1))),
+				r && e.waitUntil(u(r)));
+			let o = p.findIndex((e) => e.id === t.id);
+			-1 !== o && p.splice(o, 1);
+			let n = new i(t.prefix, t.id, e.ports[0]);
+			p.push(n);
+			let s = h.get(t.id);
+			if (s) for (let e of (h.delete(t.id), s)) e(n);
 		}),
 			addEventListener("install", () => {
 				self.skipWaiting();

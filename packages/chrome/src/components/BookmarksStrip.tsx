@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { css, type FC } from "dreamland/core";
 import { iconAdd, iconOpen, iconLink, iconBrush, iconTrash } from "../icons";
 import { createMenu, createMenuCustom, setContextMenu } from "@components/Menu";
@@ -14,9 +15,9 @@ export function BookmarksStrip(
 	this.orientation ??= "horizontal";
 
 	this.cx.mount = () => {
-		setContextMenu(this.root, [
+		setContextMenu(this.root, () => [
 			{
-				label: "Add Bookmark",
+				label: t("Add Bookmark"),
 				icon: iconAdd,
 				action: () => {
 					const rect = this.root.getBoundingClientRect();
@@ -39,7 +40,7 @@ export function BookmarksStrip(
 				},
 			},
 			{
-				label: "Pin Bookmarks Strip",
+				label: t("Pin Bookmarks Strip"),
 				checkbox: use(settingsService.settings.showBookmarksBar),
 			},
 		]);
@@ -55,18 +56,18 @@ export function BookmarksStrip(
 					on:contextmenu={(e: MouseEvent) => {
 						createMenu({ left: e.clientX, top: e.clientY }, [
 							{
-								label: "Open",
+								label: t("Open"),
 								icon: iconLink,
 								action: () =>
 									tabsService.activetab.pushNavigate(new URL(b.url)),
 							},
 							{
-								label: "Open in New Tab",
+								label: t("Open in New Tab"),
 								icon: iconOpen,
 								action: () => tabsService.newTab(new URL(b.url)),
 							},
 							{
-								label: "Edit Bookmark",
+								label: t("Edit Bookmark"),
 								action: () => {
 									// doesn't like having the menu open while opening another menu
 									requestAnimationFrame(() => {
@@ -82,7 +83,7 @@ export function BookmarksStrip(
 								icon: iconBrush,
 							},
 							{
-								label: "Delete Bookmark",
+								label: t("Delete Bookmark"),
 								icon: iconTrash,
 								action: () => {
 									profileService.removeBookmark(b);

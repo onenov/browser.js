@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { css, type FC } from "dreamland/core";
 import type { Tab } from "../Tab/Tab";
 import { trimUrl } from "@components/Omnibar/utils";
@@ -139,8 +140,13 @@ export function NewTabPage(
 	return (
 		<div>
 			<div class="logo">
-				<img src={browserIcon} alt="Browser.js Logo" width="56" height="56" />
-				<h1>Browser</h1>
+				<img
+					src={browserIcon}
+					alt={t("Browser.js Logo")}
+					width="56"
+					height="56"
+				/>
+				<h1>{t("Browser")}</h1>
 			</div>
 			<div class="topbar">
 				<div class="inputcontainercontainer" class:expanded={expanded}>
@@ -150,7 +156,7 @@ export function NewTabPage(
 						</div>
 						<input
 							this={use(this.input)}
-							aria-label="Search or enter address"
+							aria-label={t("Search or enter address")}
 							role="combobox"
 							aria-autocomplete="list"
 							aria-expanded={expanded.map(String)}
@@ -213,9 +219,10 @@ export function NewTabPage(
 							}}
 							placeholder={use(
 								settingsService.settings.defaultSearchEngine
-							).map(
-								(engine) =>
-									`Search ${AVAILABLE_SEARCH_ENGINES[engine].name} or type a URL`
+							).map((engine) =>
+								t("Search {engine} or type a URL", {
+									engine: AVAILABLE_SEARCH_ENGINES[engine].name,
+								})
 							)}
 						></input>
 					</div>
@@ -224,12 +231,16 @@ export function NewTabPage(
 							class="suggestions"
 							id={listId}
 							role="listbox"
-							aria-label="Address suggestions"
+							aria-label={t("Address suggestions")}
 							on:mousedown={(e: MouseEvent) => e.preventDefault()}
 						>
 							{use(this.suggestions)
 								.map((items) => items.some((item) => item.kind === "trending"))
-								.and(<div class="suggestions-heading">Trending searches</div>)}
+								.and(
+									<div class="suggestions-heading">
+										{t("Trending searches")}
+									</div>
+								)}
 							{use(this.suggestions).mapEach((item, index) => (
 								<div
 									id={`${listId}-${index}`}
@@ -261,7 +272,10 @@ export function NewTabPage(
 				</div>*/}
 			</div>
 			<div class="main">
-				<section class="top-sites" aria-label="Favorites and frequent sites">
+				<section
+					class="top-sites"
+					aria-label={t("Favorites and frequent sites")}
+				>
 					<ul class="top-sites-list">
 						{topSites.mapEach((entry) => (
 							<TopSiteButton entry={entry}></TopSiteButton>

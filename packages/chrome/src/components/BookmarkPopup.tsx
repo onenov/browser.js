@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { css, type FC } from "dreamland/core";
 import { Input } from "@components/Input";
 import { closeMenu } from "@components/Menu";
@@ -16,13 +17,15 @@ export function BookmarkPopup(
 	this.error = "";
 	return (
 		<div>
-			<div class="title">{this.new ? "Add Bookmark" : "Edit Bookmark"}</div>
+			<div class="title">
+				{this.new ? t("Add Bookmark") : t("Edit Bookmark")}
+			</div>
 
 			<div class="field">
-				<Input label="Title" value={use(this.title)} />
+				<Input label={t("Title")} value={use(this.title)} />
 			</div>
 			<div class="field">
-				<Input label="URL" value={use(this.address)} />
+				<Input label={t("URL")} value={use(this.address)} />
 			</div>
 			<p role="alert">{use(this.error)}</p>
 			<div class="actions">
@@ -34,14 +37,15 @@ export function BookmarkPopup(
 						closeMenu();
 					}}
 				>
-					{this.new ? "Cancel" : "Delete"}
+					{this.new ? t("Cancel") : t("Delete")}
 				</Button>
 				<Button
 					variant="primary"
 					on:click={() => {
 						if (!URL.canParse(this.address.trim())) {
-							this.error =
-								"Enter a valid URL, including its scheme (for example, https://example.com).";
+							this.error = t(
+								"Enter a valid URL, including its scheme (for example, https://example.com)."
+							);
 							return;
 						}
 						profileService.saveBookmark(
@@ -53,7 +57,7 @@ export function BookmarkPopup(
 						closeMenu();
 					}}
 				>
-					{this.new ? "Add" : "Save"}
+					{this.new ? t("Add") : t("Save")}
 				</Button>
 			</div>
 		</div>

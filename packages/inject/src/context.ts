@@ -13,7 +13,7 @@ import {
 } from "./types";
 
 import { RpcHelper } from "@mercuryworkshop/rpc";
-import { applyTheme } from "./errorpage/errorpage";
+import { applyTheme, updateErrorLanguage } from "./errorpage/errorpage";
 import { chromeframe, wasm } from ".";
 import { setupContextMenu } from "./emulators/contextmenu";
 import { setupHistoryEmulation } from "./emulators/history";
@@ -94,6 +94,7 @@ export class ExecutionContextWrapper {
 						this.cookieJar.setCookies(cookie, new URL(url));
 					}
 				},
+				updateErrorLanguage: async (copy) => updateErrorLanguage(copy),
 				updateTheme: async (theme) => {
 					applyTheme(theme);
 				},

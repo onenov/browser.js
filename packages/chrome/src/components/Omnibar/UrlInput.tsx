@@ -1,3 +1,5 @@
+import { t } from "../../i18n";
+import { bindText } from "../../i18n/bind";
 import { css, type FC } from "dreamland/core";
 import { Favicon } from "@components/Favicon";
 import { Icon } from "@components/Icon";
@@ -38,7 +40,7 @@ export function UrlInput(
 			{use(this.active).and(
 				<input
 					spellcheck="false"
-					aria-label="Search or enter address"
+					aria-label={bindText("Search or enter address")}
 					autocomplete="off"
 					this={use(this.input)}
 					value={use(this.value)}
@@ -113,11 +115,14 @@ export function UrlInput(
 				)
 				.and(
 					<span class="placeholder">
-						Search with{" "}
-						{use(settingsService.settings.defaultSearchEngine).map(
-							(e) => AVAILABLE_SEARCH_ENGINES[e].name
-						)}{" "}
-						or enter address
+						{use(
+							settingsService.settings.defaultSearchEngine,
+							settingsService.settings.language
+						).map(([engine]) =>
+							t("Search with {engine} or enter address", {
+								engine: AVAILABLE_SEARCH_ENGINES[engine].name,
+							})
+						)}
 					</span>
 				)}
 

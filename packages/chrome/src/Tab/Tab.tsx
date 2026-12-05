@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { StatefulClass } from "../util/StatefulClass";
 import { History, type SerializedHistory } from "./History";
 import { INTERNAL_URL_PROTOCOL } from "../consts";
@@ -143,6 +144,43 @@ export class Tab extends StatefulClass {
 		);
 	}
 
+	renderInternalPage() {
+		const url = this.url;
+		switch (url.host) {
+			case "newtab":
+				this.history.current().title = this.title = t("New Tab");
+				this.internalpage = <NewTabPage tab={this} />;
+				break;
+			case "playground":
+				this.history.current().title = this.title = t("Scramjet Playground");
+				this.internalpage = <PlaygroundPage tab={this} />;
+				break;
+			case "history":
+				this.history.current().title = this.title = t("Browser History");
+				this.internalpage = <HistoryPage tab={this}></HistoryPage>;
+				break;
+			case "version":
+				this.history.current().title = this.title = t("About Version");
+				this.internalpage = <AboutPage tab={this} />;
+				break;
+			case "settings":
+				this.history.current().title = this.title = t("Settings");
+				this.internalpage = (
+					<SettingsPage
+						tab={this}
+						selected={
+							url.pathname.length > 1 ? url.pathname.slice(1) : "general"
+						}
+						search={url.searchParams.get("search") ?? ""}
+					/>
+				);
+				break;
+			case "downloads":
+				this.history.current().title = this.title = t("Downloads");
+				this.internalpage = <DownloadsPage tab={this} />;
+		}
+	}
+
 	// only caller should be history.ts for this
 	_directnavigate(url: URL) {
 		this.url = url;
@@ -154,39 +192,7 @@ export class Tab extends StatefulClass {
 			this.frame.clear();
 			this.icon = null;
 			this.history.current().favicon = browserIcon;
-			switch (url.host) {
-				case "newtab":
-					this.history.current().title = this.title = "New Tab";
-					this.internalpage = <NewTabPage tab={this} />;
-					break;
-				case "playground":
-					this.history.current().title = this.title = "Scramjet Playground";
-					this.internalpage = <PlaygroundPage tab={this} />;
-					break;
-				case "history":
-					this.history.current().title = this.title = "Browser History";
-					this.internalpage = <HistoryPage tab={this}></HistoryPage>;
-					break;
-				case "version":
-					this.history.current().title = this.title = "About Version";
-					this.internalpage = <AboutPage tab={this} />;
-					break;
-				case "settings":
-					this.history.current().title = this.title = "Settings";
-					this.internalpage = (
-						<SettingsPage
-							tab={this}
-							selected={
-								url.pathname.length > 1 ? url.pathname.slice(1) : "general"
-							}
-							search={url.searchParams.get("search") ?? ""}
-						/>
-					);
-					break;
-				case "downloads":
-					this.history.current().title = this.title = "Downloads";
-					this.internalpage = <DownloadsPage tab={this} />;
-			}
+			this.renderInternalPage();
 		} else {
 			// placeholder title until the page fills in
 			this.history.current().title = this.title = url.href;

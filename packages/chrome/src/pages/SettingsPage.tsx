@@ -1,3 +1,12 @@
+import {
+	canPair,
+	connect,
+	disconnect,
+	copyCredential,
+	endpoint,
+	pairing,
+} from "../mcp";
+import { isLanguage, languageNames, localizeName, t } from "../i18n";
 import { css, type FC } from "dreamland/core";
 import type { Tab } from "../Tab/Tab";
 import { versionInfo } from "@mercuryworkshop/scramjet/bundled";
@@ -711,8 +720,12 @@ function themeSection(
 							>
 								<ThemePreview theme={theme} />
 								<div class="theme-info">
-									<h5>{theme.name}</h5>
-									<p>{theme.description}</p>
+									<h5>{localizeName(theme.name)}</h5>
+									<p>
+										{localizeName(theme.description, {
+											product: PRODUCT_FULLNAME,
+										})}
+									</p>
 								</div>
 							</div>
 						)
@@ -737,8 +750,8 @@ function tweakSection<K extends TweakKey>(key: K) {
 	return (
 		<section class="setting-section">
 			<div class="section-header">
-				<h2>{definition.title}</h2>
-				<p class="description">{definition.description}</p>
+				<h2>{localizeName(definition.title)}</h2>
+				<p class="description">{localizeName(definition.description)}</p>
 			</div>
 			<div class="section-content">
 				<div class="setting-group">
@@ -759,8 +772,10 @@ function tweakSection<K extends TweakKey>(key: K) {
 									for={`tweak-${definition.slug}-${option.id}`}
 									class="label-multiline"
 								>
-									<span>{option.name}</span>
-									<span class="description">{option.description}</span>
+									<span>{localizeName(option.name)}</span>
+									<span class="description">
+										{localizeName(option.description)}
+									</span>
 								</label>
 							</div>
 						))}
@@ -770,6 +785,23 @@ function tweakSection<K extends TweakKey>(key: K) {
 		</section>
 	);
 }
+
+const pairingLabels = {
+	off: "Not paired",
+	connecting: "Connecting…",
+	connected: "Window paired",
+	disconnected: "Connection closed. Pair again to get a new token.",
+} as const;
+
+const sectionNames = {
+	general: "General",
+	appearance: "Appearance",
+	themes: "Themes",
+	search: "Search",
+	privacy: "Privacy & Security",
+	extensions: "Extensions",
+	about: "About",
+} as const;
 
 export function SettingsPage(
 	this: FC<
@@ -814,7 +846,7 @@ export function SettingsPage(
 		settingsService.settings.tabLayout
 	).listen(() => queueMicrotask(filter));
 
-	const button = (id: string, icon: IconDescription, name: string) => {
+	const button = (id: keyof typeof sectionNames, icon: IconDescription) => {
 		return (
 			<button
 				type="button"
@@ -831,7 +863,7 @@ export function SettingsPage(
 				}}
 			>
 				<Icon icon={icon} />
-				<span>{name}</span>
+				<span>{t(sectionNames[id])}</span>
 			</button>
 		);
 	};
@@ -839,23 +871,23 @@ export function SettingsPage(
 	return (
 		<div class="settings-page">
 			<div class="sidebar">
-				<h1>Settings</h1>
+				<h1>{t("Settings")}</h1>
 				<nav class="navigation">
-					{button("general", iconSettings, "General")}
-					{button("appearance", iconOptions, "Appearance")}
-					{button("themes", iconBrush, "Themes")}
-					{button("search", iconSearch, "Search")}
-					{button("privacy", iconPrivacy, "Privacy & Security")}
-					{/* {button("extensions", iconExtension, "Extensions")} */}
-					{button("about", iconAbout, "About")}
+					{button("general", iconSettings)}
+					{button("appearance", iconOptions)}
+					{button("themes", iconBrush)}
+					{button("search", iconSearch)}
+					{button("privacy", iconPrivacy)}
+					{/* {button("extensions", iconExtension)} */}
+					{button("about", iconAbout)}
 				</nav>
 			</div>
 			<div class="content">
 				<div class="search-container">
 					<Input
 						type="search"
-						aria-label="Find in Settings"
-						placeholder="Find in Settings"
+						aria-label={t("Find in Settings")}
+						placeholder={t("Find in Settings")}
 						value={use(this.searchQuery)}
 						on:keydown={(event: KeyboardEvent) => {
 							if (event.key === "Escape" && this.searchQuery) {
@@ -870,13 +902,13 @@ export function SettingsPage(
 					<h1>
 						{use(this.selected, this.searchQuery).map(([s, query]) =>
 							query.trim()
-								? "Search results"
-								: s.charAt(0).toUpperCase() + s.slice(1)
+								? t("Search results")
+								: t(sectionNames[s as keyof typeof sectionNames] ?? "Settings")
 						)}
 					</h1>
 					{use(this.searchQuery, this.matches).map(([query, count]) =>
 						query.trim() && !count ? (
-							<p role="status">No settings found.</p>
+							<p role="status">{t("No settings found.")}</p>
 						) : null
 					)}
 					{use(this.selected, this.searchQuery)
@@ -888,11 +920,93 @@ export function SettingsPage(
 							<div class="settings-tab">
 								<section class="setting-section">
 									<div class="section-header">
-										<h2>Startup</h2>
+										<h2>{t("MCP remote control")}</h2>
+									</div>
+									<div class="section-content">
+										<p>
+											{t("Pair this window to let a client control its tabs.")}
+										</p>
+										<code>{endpoint}</code>
+										{!canPair && (
+											<p>
+												{t(
+													"Open Browser.js directly in a secure window with site isolation enabled."
+												)}
+											</p>
+										)}
+										<p role="status">
+											{use(pairing.status).map((status) =>
+												t(pairingLabels[status])
+											)}
+										</p>
+										{use(pairing.status).map((status) =>
+											status === "connected" || status === "connecting" ? (
+												<Button on:click={() => disconnect()}>
+													{t("Disconnect window")}
+												</Button>
+											) : (
+												<Button disabled={!canPair} on:click={() => connect()}>
+													{t("Pair window")}
+												</Button>
+											)
+										)}
+										{use(pairing.status).map((status) =>
+											status === "connected" ? (
+												<Button on:click={() => void copyCredential()}>
+													{use(pairing.copied).map((done) =>
+														done ? t("Copied!") : t("Copy bearer token")
+													)}
+												</Button>
+											) : null
+										)}
+										{use(pairing.copyFailed).map((failed) =>
+											failed ? (
+												<p role="alert">
+													{t("Allow clipboard access and try again.")}
+												</p>
+											) : null
+										)}
+									</div>
+								</section>
+								<section class="setting-section">
+									<div class="section-header">
+										<h2>{t("Language")}</h2>
+									</div>
+									<div class="section-content">
+										<label>
+											{t("Display language")}
+											<select
+												class="select-input"
+												on:change={(event: Event) => {
+													const language = (
+														event.currentTarget as HTMLSelectElement
+													).value;
+													if (isLanguage(language))
+														settingsService.setLanguage(language);
+												}}
+											>
+												{Object.entries(languageNames).map(([code, name]) => (
+													<option
+														value={code}
+														lang={code}
+														selected={
+															code === settingsService.settings.language
+														}
+													>
+														{name}
+													</option>
+												))}
+											</select>
+										</label>
+									</div>
+								</section>
+								<section class="setting-section">
+									<div class="section-header">
+										<h2>{t("Startup")}</h2>
 									</div>
 									<div class="section-content">
 										<div class="setting-group">
-											<h4>When Browser Starts</h4>
+											<h4>{t("When Browser Starts")}</h4>
 											<div class="radio-group">
 												<div class="radio-option">
 													<input
@@ -907,7 +1021,9 @@ export function SettingsPage(
 															settingsService.settings.startupPage = "new-tab";
 														}}
 													/>
-													<label for="startup-new-tab">Open New Tab Page</label>
+													<label for="startup-new-tab">
+														{t("Open New Tab Page")}
+													</label>
 												</div>
 												<div class="radio-option">
 													<input
@@ -923,7 +1039,7 @@ export function SettingsPage(
 														}}
 													/>
 													<label for="startup-continue">
-														Continue where you left off
+														{t("Continue where you left off")}
 													</label>
 												</div>
 											</div>
@@ -933,7 +1049,7 @@ export function SettingsPage(
 
 								<section class="setting-section">
 									<div class="section-header">
-										<h2>Bookmarks</h2>
+										<h2>{t("Bookmarks")}</h2>
 									</div>
 									<div class="section-content">
 										<div class="setting-group">
@@ -957,15 +1073,17 @@ export function SettingsPage(
 															for="show-bookmarks-bar"
 															class="label-multiline"
 														>
-															<span>Always show bookmarks bar</span>
+															<span>{t("Always show bookmarks bar")}</span>
 															<span class="description">
-																Bookmarks are always shown in vertical mode.
+																{t(
+																	"Bookmarks are always shown in vertical mode."
+																)}
 															</span>
 														</label>
 													)
 													.or(
 														<label for="show-bookmarks-bar">
-															Show bookmarks bar
+															{t("Show bookmarks bar")}
 														</label>
 													)}
 											</div>
@@ -984,8 +1102,10 @@ export function SettingsPage(
 							<div class="settings-tab">
 								<section class="setting-section">
 									<div class="section-header">
-										<h2>Browser Layout (Beta)</h2>
-										<p class="description">Choose where tabs are displayed.</p>
+										<h2>{t("Browser Layout (Beta)")}</h2>
+										<p class="description">
+											{t("Choose where tabs are displayed.")}
+										</p>
 									</div>
 									<div class="section-content">
 										<div class="setting-group">
@@ -1019,9 +1139,11 @@ export function SettingsPage(
 																	sidebar={sidebar}
 																/>
 																<span class="layout-info">
-																	<span class="layout-name">{option.name}</span>
+																	<span class="layout-name">
+																		{localizeName(option.name)}
+																	</span>
 																	<span class="description">
-																		{option.description}
+																		{localizeName(option.description)}
 																	</span>
 																</span>
 															</label>
@@ -1037,9 +1159,11 @@ export function SettingsPage(
 									.and(
 										<section class="setting-section">
 											<div class="section-header">
-												<h2>Sidebar Location</h2>
+												<h2>{t("Sidebar Location")}</h2>
 												<p class="description">
-													Choose which side of the screen the sidebar is on.
+													{t(
+														"Choose which side of the screen the sidebar is on."
+													)}
 												</p>
 											</div>
 											<div class="section-content">
@@ -1081,7 +1205,9 @@ export function SettingsPage(
 																		/>
 																		<span class="layout-info compact">
 																			<span class="layout-name">
-																				{sidebar === "left" ? "Left" : "Right"}
+																				{sidebar === "left"
+																					? t("Left")
+																					: t("Right")}
 																			</span>
 																		</span>
 																	</label>
@@ -1095,9 +1221,9 @@ export function SettingsPage(
 									)}
 								<section class="setting-section">
 									<div class="section-header">
-										<h2>Density</h2>
+										<h2>{t("Density")}</h2>
 										<p class="description">
-											Adjust the spacing and sizing of UI elements.
+											{t("Adjust the spacing and sizing of UI elements.")}
 										</p>
 									</div>
 									<div class="section-content">
@@ -1117,9 +1243,9 @@ export function SettingsPage(
 														}}
 													/>
 													<label for="ui-dense" class="label-multiline">
-														<span>Compact</span>
+														<span>{t("Compact")}</span>
 														<span class="description">
-															Reduced spacing for smaller screens.
+															{t("Reduced spacing for smaller screens.")}
 														</span>
 													</label>
 												</div>
@@ -1137,9 +1263,9 @@ export function SettingsPage(
 														}}
 													/>
 													<label for="ui-default" class="label-multiline">
-														<span>Comfortable</span>
+														<span>{t("Comfortable")}</span>
 														<span class="description">
-															Balanced spacing for most screens.
+															{t("Balanced spacing for most screens.")}
 														</span>
 													</label>
 												</div>
@@ -1157,9 +1283,11 @@ export function SettingsPage(
 														}}
 													/>
 													<label for="ui-sparse" class="label-multiline">
-														<span>Cozy</span>
+														<span>{t("Cozy")}</span>
 														<span class="description">
-															More sparse layout optimized for touchscreens.
+															{t(
+																"More sparse layout optimized for touchscreens."
+															)}
 														</span>
 													</label>
 												</div>
@@ -1180,7 +1308,7 @@ export function SettingsPage(
 							<div class="settings-tab">
 								<section class="setting-section">
 									<div class="section-header">
-										<h2>Color Scheme</h2>
+										<h2>{t("Color Scheme")}</h2>
 									</div>
 									<div class="section-content">
 										<div class="setting-group">
@@ -1204,10 +1332,11 @@ export function SettingsPage(
 													for="follow-system-theme"
 													class="label-multiline"
 												>
-													<span>Follow system color scheme</span>
+													<span>{t("Follow system color scheme")}</span>
 													<span class="description">
-														Use the selected light theme in light mode and the
-														selected dark theme in dark mode.
+														{t(
+															"Use the selected light theme in light mode and the selected dark theme in dark mode."
+														)}
 													</span>
 												</label>
 											</div>
@@ -1216,13 +1345,13 @@ export function SettingsPage(
 								</section>
 								{themeSection(
 									"dark",
-									"Dark",
-									"Palettes with a dark toolbar and tab strip."
+									t("Dark"),
+									t("Palettes with a dark toolbar and tab strip.")
 								)}
 								{themeSection(
 									"light",
-									"Light",
-									"Palettes with a light toolbar and tab strip."
+									t("Light"),
+									t("Palettes with a light toolbar and tab strip.")
 								)}
 							</div>
 						)}
@@ -1236,10 +1365,11 @@ export function SettingsPage(
 							<div class="settings-tab">
 								<section class="setting-section">
 									<div class="section-header">
-										<h3>Default Search Engine</h3>
+										<h3>{t("Default Search Engine")}</h3>
 										<p class="description">
-											Choose which search engine to use when searching from the
-											address bar
+											{t(
+												"Choose which search engine to use when searching from the address bar"
+											)}
 										</p>
 									</div>
 									<div class="section-content">
@@ -1262,7 +1392,7 @@ export function SettingsPage(
 
 								<section class="setting-section">
 									<div class="section-header">
-										<h2>Search Suggestions</h2>
+										<h2>{t("Search Suggestions")}</h2>
 									</div>
 									<div class="section-content">
 										<div class="setting-group">
@@ -1274,7 +1404,9 @@ export function SettingsPage(
 													)}
 												/>
 												<label for="search-suggestions">
-													Show search and site suggestions in the address bar
+													{t(
+														"Show search and site suggestions in the address bar"
+													)}
 												</label>
 											</div>
 										</div>
@@ -1292,9 +1424,11 @@ export function SettingsPage(
 							<div class="settings-tab">
 								<section class="setting-section">
 									<div class="section-header">
-										<h2>Trackers & Site Data</h2>
+										<h2>{t("Trackers & Site Data")}</h2>
 										<p class="description">
-											Control how the browser handles trackers and your data
+											{t(
+												"Control how the browser handles trackers and your data"
+											)}
 										</p>
 									</div>
 									<div class="section-content">
@@ -1305,7 +1439,7 @@ export function SettingsPage(
 													value={use(settingsService.settings.blockTrackers)}
 												/>
 												<label for="block-trackers">
-													Block third-party trackers
+													{t("Block third-party trackers")}
 												</label>
 											</div>
 
@@ -1315,7 +1449,7 @@ export function SettingsPage(
 													value={use(settingsService.settings.doNotTrack)}
 												/>
 												<label for="do-not-track">
-													Send 'Do Not Track' with browsing requests
+													{t("Send 'Do Not Track' with browsing requests")}
 												</label>
 											</div>
 										</div>
@@ -1323,9 +1457,9 @@ export function SettingsPage(
 								</section>
 								<section class="setting-section">
 									<div class="section-header">
-										<h2>Browsing History</h2>
+										<h2>{t("Browsing History")}</h2>
 										<p class="description">
-											Control what data is saved or cleared
+											{t("Control what data is saved or cleared")}
 										</p>
 									</div>
 									<div class="section-content">
@@ -1338,7 +1472,7 @@ export function SettingsPage(
 													)}
 												/>
 												<label for="clear-history">
-													Clear history when browser closes
+													{t("Clear history when browser closes")}
 												</label>
 											</div>
 											<br />
@@ -1347,7 +1481,9 @@ export function SettingsPage(
 												on:click={() => {
 													if (
 														confirm(
-															"Are you sure you want to clear your browsing data? This action cannot be undone."
+															t(
+																"Are you sure you want to clear your browsing data? This action cannot be undone."
+															)
 														)
 													) {
 														profileService.clearHistory();
@@ -1359,7 +1495,7 @@ export function SettingsPage(
 												}}
 												variant="primary"
 											>
-												Clear Browsing Data...
+												{t("Clear Browsing Data...")}
 											</Button>
 										</div>
 									</div>
@@ -1372,8 +1508,10 @@ export function SettingsPage(
 							<div class="settings-tab">
 								<section class="setting-section">
 									<div class="section-header">
-										<h3>Installed Extensions</h3>
-										<p class="description">Manage your browser extensions</p>
+										<h3>{t("Installed Extensions")}</h3>
+										<p class="description">
+											{t("Manage your browser extensions")}
+										</p>
 									</div>
 									<div class="section-content">
 										<div class="extensions-list">
@@ -1385,8 +1523,10 @@ export function SettingsPage(
 														</span>
 													</div>
 													<div class="extension-details">
-														<h4>No extensions installed</h4>
-														<p>Extensions will appear here once installed</p>
+														<h4>{t("No extensions installed")}</h4>
+														<p>
+															{t("Extensions will appear here once installed")}
+														</p>
 													</div>
 												</div>
 											</div>
@@ -1396,7 +1536,7 @@ export function SettingsPage(
 
 								<section class="setting-section">
 									<div class="section-header">
-										<h2>Developer Mode</h2>
+										<h2>{t("Developer Mode")}</h2>
 									</div>
 									<div class="section-content">
 										<div class="setting-group">
@@ -1407,16 +1547,20 @@ export function SettingsPage(
 														settingsService.settings.extensionsDevMode
 													)}
 												/>
-												<label for="dev-mode">Enable developer mode</label>
+												<label for="dev-mode">
+													{t("Enable developer mode")}
+												</label>
 											</div>
 
 											{use(settingsService.settings.extensionsDevMode).map(
 												(enabled) =>
 													enabled && (
 														<div class="dev-buttons">
-															<Button variant="primary">Load Unpacked</Button>
+															<Button variant="primary">
+																{t("Load Unpacked")}
+															</Button>
 															<Button variant="secondary">
-																Pack Extension
+																{t("Pack Extension")}
 															</Button>
 														</div>
 													)
@@ -1442,12 +1586,12 @@ export function SettingsPage(
 											<img
 												class="browser-logo"
 												src={browserIcon}
-												alt={`${PRODUCT_FULLNAME} Logo`}
+												alt={t("{product} Logo", { product: PRODUCT_FULLNAME })}
 											/>
 											<div class="browser-info">
 												<h3>{PRODUCT_FULLNAME}</h3>
 												<p>
-													Scramjet Version: {versionInfo.version} (
+													{t("Scramjet Version:")} {versionInfo.version} (
 													{versionInfo.build})
 												</p>
 												<p>
@@ -1460,15 +1604,17 @@ export function SettingsPage(
 
 								<section class="setting-section">
 									<div class="section-header">
-										<h3>Open Source</h3>
+										<h3>{t("Open Source")}</h3>
 									</div>
 									<div class="section-content">
 										<p>
-											{PRODUCT_FULLNAME} is open source software. View the
-											source code on GitHub.
+											{t(
+												"{product} is open source software. View the source code on GitHub.",
+												{ product: PRODUCT_FULLNAME }
+											)}
 										</p>
 										<a href={SOURCE_LOCATION} class="link">
-											GitHub Repository
+											{t("GitHub Repository")}
 										</a>
 									</div>
 								</section>

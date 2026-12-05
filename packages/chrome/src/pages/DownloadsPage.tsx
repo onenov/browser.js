@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { css, type FC } from "dreamland/core";
 import type { Tab } from "../Tab/Tab";
 import { iconLink, iconClose, iconFolder } from "../icons";
@@ -10,7 +11,7 @@ export function DownloadsPage(this: FC<{ tab: Tab }>) {
 	return (
 		<div>
 			<nav>
-				<h1>Downloads</h1>
+				<h1>{t("Downloads")}</h1>
 			</nav>
 			<ul class="entries">
 				{use(downloadsService.globalDownloadHistory).mapEach((entry) => {
@@ -29,7 +30,12 @@ export function DownloadsPage(this: FC<{ tab: Tab }>) {
 									<span class="url">{url.hostname}</span>
 									<div class="details">
 										<span>{formatBytes(entry.size)}</span>
-										<span>{new Date(entry.timestamp).toDateString()}</span>
+										<span>
+											{new Date(entry.timestamp).toLocaleDateString(
+												document.documentElement.lang,
+												{ dateStyle: "medium" }
+											)}
+										</span>
 									</div>
 								</div>
 								<div class="icons">

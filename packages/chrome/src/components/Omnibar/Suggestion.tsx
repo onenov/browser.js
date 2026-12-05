@@ -1,3 +1,4 @@
+import { bindText } from "../../i18n/bind";
 import { css, type FC } from "dreamland/core";
 import { type OmniboxResult, AVAILABLE_SEARCH_ENGINES } from "./suggestions";
 import {
@@ -111,7 +112,7 @@ export function Suggestion(
 									settingsService.settings.defaultSearchEngine
 								].name
 							}{" "}
-							Search
+							{bindText("Search")}
 						</span>
 					</span>
 				) : null}
