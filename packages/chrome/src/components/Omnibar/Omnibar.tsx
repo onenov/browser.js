@@ -1,3 +1,5 @@
+import { t } from "../../i18n";
+import { bindText } from "../../i18n/bind";
 import { css, createDelegate, type FC } from "dreamland/core";
 import {
 	iconBack,
@@ -84,7 +86,7 @@ export function Omnibar(
 				getPopupPosition(e.currentTarget),
 				[
 					...states.map((st) => ({
-						label: st.title || "New Tab",
+						label: st.title || t("New Tab"),
 						image: st.favicon || defaultFaviconUrl,
 						action: () => {
 							let rel =
@@ -96,7 +98,7 @@ export function Omnibar(
 					"-",
 					{
 						icon: iconTime,
-						label: "Show Full History",
+						label: t("Show Full History"),
 						action: () => {
 							tabsService.newTab(new URL(`${INTERNAL_URL_PROTOCOL}//history`));
 						},
@@ -128,7 +130,7 @@ export function Omnibar(
 	const navigationControls = (
 		<>
 			<OmnibarButton
-				tooltip="Go back one page (Alt+Left Arrow)"
+				tooltip={bindText("Go back one page (Alt+Left Arrow)")}
 				active={use(this.tab.canGoBack)}
 				click={() => this.tab.back()}
 				icon={iconBack}
@@ -142,7 +144,7 @@ export function Omnibar(
 				}
 			></OmnibarButton>
 			<OmnibarButton
-				tooltip="Go forward one page (Alt+Right Arrow)"
+				tooltip={bindText("Go forward one page (Alt+Right Arrow)")}
 				active={use(this.tab.canGoForward)}
 				click={() => this.tab.forward()}
 				icon={iconForwards}
@@ -157,7 +159,7 @@ export function Omnibar(
 				}
 			></OmnibarButton>
 			<OmnibarButton
-				tooltip="Refresh current page (Ctrl+R)"
+				tooltip={bindText("Refresh current page (Ctrl+R)")}
 				click={() => this.tab.reload()}
 				icon={iconRefresh}
 			></OmnibarButton>
@@ -184,14 +186,14 @@ export function Omnibar(
 					</div>
 				)}
 			<OmnibarButton
-				tooltip="More Options"
+				tooltip={bindText("More Options")}
 				icon={iconMore}
 				click={(e: MouseEvent) => {
 					createMenu(
 						getPopupPosition(e.currentTarget, "right"),
 						[
 							{
-								label: "New Tab",
+								label: t("New Tab"),
 								action: () => {
 									tabsService.newTab(
 										new URL(`${INTERNAL_URL_PROTOCOL}//newtab`),
@@ -202,13 +204,13 @@ export function Omnibar(
 							},
 							"-",
 							{
-								label: "Reopen closed tab",
+								label: t("Reopen closed tab"),
 								disabled: tabsService.closedTabs.length === 0,
 								action: () => tabsService.reopenClosedTab(),
 								icon: iconRefresh,
 							},
 							{
-								label: "History",
+								label: t("History"),
 								action: () => {
 									tabsService.newTab(
 										new URL(`${INTERNAL_URL_PROTOCOL}//history`)
@@ -217,7 +219,7 @@ export function Omnibar(
 								icon: iconTime,
 							},
 							{
-								label: "Downloads",
+								label: t("Downloads"),
 								action: () => {
 									tabsService.newTab(
 										new URL(`${INTERNAL_URL_PROTOCOL}//downloads`)
@@ -227,7 +229,7 @@ export function Omnibar(
 							},
 							"-",
 							{
-								label: "About",
+								label: t("About"),
 								action: () => {
 									tabsService.newTab(
 										new URL(`${INTERNAL_URL_PROTOCOL}//settings/about`)
@@ -237,7 +239,7 @@ export function Omnibar(
 							},
 							puterBranding
 								? {
-										label: "Report Bug",
+										label: t("Report Bug"),
 										action: () => {
 											puter.ui.showFeedbackDialog();
 										},
@@ -247,7 +249,7 @@ export function Omnibar(
 							puterBranding &&
 							tabsService.activetab.url.protocol !== INTERNAL_URL_PROTOCOL
 								? {
-										label: "Report Broken Site",
+										label: t("Report Broken Site"),
 										action: () => {
 											<ReportBrokenSiteModal onClose={() => {}} />;
 										},
@@ -255,7 +257,7 @@ export function Omnibar(
 									}
 								: null,
 							{
-								label: "Settings",
+								label: t("Settings"),
 								action: () => {
 									tabsService.newTab(
 										new URL(`${INTERNAL_URL_PROTOCOL}//settings`)
@@ -266,7 +268,7 @@ export function Omnibar(
 							...(isPuter
 								? [
 										{
-											label: "Exit",
+											label: t("Exit"),
 											action: () => {
 												puter.exit();
 											},

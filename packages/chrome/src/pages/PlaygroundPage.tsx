@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { css, type FC } from "dreamland/core";
 import type { Tab } from "../Tab/Tab";
 
@@ -30,7 +31,7 @@ import type { Tab } from "../Tab/Tab";
 export function PlaygroundPage(this: FC<{ tab: Tab }>) {
 	return (
 		<div>
-			<h1>Scramjet Playground</h1>
+			<h1>{t("Scramjet Playground")}</h1>
 			{/*<Editor language="html"></Editor>*/}
 		</div>
 	);

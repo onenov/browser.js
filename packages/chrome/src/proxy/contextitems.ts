@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { tabsService } from "..";
 import type { Chromebound } from "../../../inject/src/types";
 import {
@@ -21,7 +22,7 @@ export function pageContextItems(
 	if (selection && selection.toString().length > 0) {
 		return [
 			{
-				label: "Search",
+				label: t("Search"),
 				icon: iconSearch,
 				action: () => {
 					const query = selection.toString();
@@ -35,7 +36,7 @@ export function pageContextItems(
 				},
 			},
 			{
-				label: "Copy",
+				label: t("Copy"),
 				icon: iconCopy,
 				action: () => {
 					navigator.clipboard.writeText(selection.toString());
@@ -55,7 +56,7 @@ export function pageContextItems(
 	if (image) {
 		return [
 			{
-				label: "Open Image in New Tab",
+				label: t("Open Image in New Tab"),
 				action: () => {
 					// TODO: this is broken lol
 					if (image.src) {
@@ -65,19 +66,19 @@ export function pageContextItems(
 				},
 			},
 			{
-				label: "Copy Image URL",
+				label: t("Copy Image URL"),
 				action: () => {
 					navigator.clipboard.writeText(image.src);
 				},
 			},
 			{
-				label: "Copy Image",
+				label: t("Copy Image"),
 				action: () => {
 					// copyImageToClipboard(target);
 				},
 			},
 			{
-				label: "Save Image As...",
+				label: t("Save Image As..."),
 				action: () => {
 					// TODO
 				},
@@ -94,7 +95,7 @@ export function pageContextItems(
 	} else if (anchor) {
 		return [
 			{
-				label: "Open Link",
+				label: t("Open Link"),
 				action: () => {
 					if (anchor.href) {
 						tabsService.activetab.pushNavigate(new URL(anchor.href));
@@ -103,7 +104,7 @@ export function pageContextItems(
 				icon: iconLink,
 			},
 			{
-				label: "Open Link in New Tab",
+				label: t("Open Link in New Tab"),
 				action: () => {
 					if (anchor.href) {
 						tabsService.newTab(new URL(anchor.href));
@@ -112,14 +113,14 @@ export function pageContextItems(
 				icon: iconAdd,
 			},
 			{
-				label: "Copy Link Address",
+				label: t("Copy Link Address"),
 				action: () => {
 					navigator.clipboard.writeText(anchor.href);
 				},
 				icon: iconCopy,
 			},
 			{
-				label: "Save Link As...",
+				label: t("Save Link As..."),
 				action: () => {
 					// TODO
 				},
@@ -138,28 +139,28 @@ export function pageContextItems(
 
 	return [
 		{
-			label: "Back",
+			label: t("Back"),
 			action: () => {
 				tab.back();
 			},
 			icon: iconBack,
 		},
 		{
-			label: "Forward",
+			label: t("Forward"),
 			action: () => {
 				tab.forward();
 			},
 			icon: iconForwards,
 		},
 		{
-			label: "Reload",
+			label: t("Reload"),
 			action: () => {
 				tab.reload();
 			},
 			icon: iconRefresh,
 		},
 		{
-			label: "Bookmark",
+			label: t("Bookmark"),
 			action: () => {
 				// TODO:
 				console.log("Bookmarking", tab.title, tab.url);

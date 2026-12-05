@@ -1,3 +1,9 @@
+import {
+	applyLanguage,
+	isLanguage,
+	preferredLanguage,
+	type Language,
+} from "../i18n";
 import { createState, stateListen } from "dreamland/core";
 import type { Stateful } from "dreamland/core";
 import type { ThemeId } from "../themes";
@@ -6,6 +12,7 @@ import type { AnimationStyle, IconSet, Roundness, TabStyle } from "../tweaks";
 import { Service } from "./Service";
 
 export type Settings = {
+	language: Language;
 	tabLayout: "horizontal" | "bottom" | "hybrid" | "vertical" | "compact";
 	verticalTabJustify: "left" | "right";
 	sidebarWidth: number | null;
@@ -35,29 +42,7 @@ export type Settings = {
 export type TabLayoutMode = Settings["tabLayout"];
 
 export type SettingsServiceState = {
-	settings: {
-		tabLayout: "horizontal" | "bottom" | "hybrid" | "vertical" | "compact";
-		verticalTabJustify: "left" | "right";
-		sidebarWidth: number | null;
-		themeId: ThemeId;
-		followSystemTheme: boolean;
-		lightThemeId: ThemeId;
-		darkThemeId: ThemeId;
-		uiProfile: "default" | "compact" | "touch";
-		roundness: Roundness;
-		tabStyle: TabStyle;
-		iconSet: IconSet;
-		animations: AnimationStyle;
-		startupPage: "new-tab" | "continue";
-		defaultZoom: number;
-		showBookmarksBar: boolean;
-		defaultSearchEngine: keyof typeof AVAILABLE_SEARCH_ENGINES;
-		searchSuggestionsEnabled: boolean;
-		blockTrackers: boolean;
-		clearHistoryOnExit: boolean;
-		doNotTrack: boolean;
-		extensionsDevMode: boolean;
-	};
+	settings: Omit<Settings, "language"> & { language?: Language };
 };
 
 export class SettingsService extends Service {
@@ -65,7 +50,16 @@ export class SettingsService extends Service {
 
 	constructor(data: SettingsServiceState | null) {
 		super();
-		this.settings = createState({ ...__DEFAULT_SETTINGS__, ...data?.settings });
+		const saved = data?.settings?.language;
+		const language = isLanguage(saved)
+			? saved
+			: preferredLanguage(navigator.languages);
+		applyLanguage(language);
+		this.settings = createState({
+			...__DEFAULT_SETTINGS__,
+			...data?.settings,
+			language,
+		});
 		let oldvalues: Map<any, any> = new Map();
 		stateListen(this.settings, (newvalue, prop) => {
 			if (oldvalues.get(prop) === newvalue) return;
@@ -74,9 +68,15 @@ export class SettingsService extends Service {
 		});
 	}
 
+	setLanguage(language: Language) {
+		applyLanguage(language);
+		this.settings.language = language;
+	}
+
 	save(): SettingsServiceState {
 		return {
 			settings: {
+				language: this.settings.language,
 				tabLayout: this.settings.tabLayout,
 				verticalTabJustify: this.settings.verticalTabJustify,
 				sidebarWidth: this.settings.sidebarWidth,

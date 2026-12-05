@@ -358,11 +358,11 @@ type MenuItem =
 	  }
 	| "-";
 
-export function setContextMenu(elm: HTMLElement, items: MenuItem[]) {
+export function setContextMenu(elm: HTMLElement, getItems: () => MenuItem[]) {
 	elm.oncontextmenu = (e) => {
 		e.preventDefault();
 		e.stopPropagation();
-		createMenu({ left: e.clientX, top: e.clientY }, items);
+		createMenu({ left: e.clientX, top: e.clientY }, getItems());
 	};
 }
 

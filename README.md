@@ -35,6 +35,10 @@ See [CONTRIBUTING.md](/CONTRIBUTING.md) for build instructions
 
 <br>
 
+## Remote MCP
+
+[配对窗口与部署远程 MCP 控制地址](packages/mcp/README.md)
+
 ## Support
 
 Connect with the maintainers and community through these channels:

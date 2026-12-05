@@ -1,3 +1,5 @@
+import { t } from "../../i18n";
+import { bindText } from "../../i18n/bind";
 import { iconAdd, iconNew } from "../../icons";
 import { css, type FC } from "dreamland/core";
 import { OmnibarButton } from "@components/Omnibar/OmnibarButton";
@@ -424,9 +426,9 @@ export function TabStrip(
 		});
 		resizeObserver.observe(this.container);
 
-		setContextMenu(this.root, [
+		setContextMenu(this.root, () => [
 			{
-				label: "New Tab",
+				label: t("New Tab"),
 				icon: iconNew,
 				action: () => {
 					this.addTab();
@@ -442,7 +444,7 @@ export function TabStrip(
 		<div
 			id="tabstrip"
 			role="tablist"
-			aria-label="Browser tabs"
+			aria-label={bindText("Browser tabs")}
 			aria-orientation="horizontal"
 			class:inline={this.inline ?? false}
 			on:auxclick={createMiddleClickCloseHandler(
@@ -463,7 +465,7 @@ export function TabStrip(
 			>
 				<OmnibarButton
 					icon={iconAdd}
-					tooltip="New tab"
+					tooltip={bindText("New tab")}
 					click={this.addTab}
 				></OmnibarButton>
 			</div>

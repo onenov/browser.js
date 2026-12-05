@@ -1,3 +1,4 @@
+import type { ErrorPageCopy } from "../../chrome/src/i18n";
 import { ScramjetInterface } from "@mercuryworkshop/scramjet/bundled";
 import type { RawHeaders } from "@mercuryworkshop/proxy-transports";
 import type { ThemeDefinition } from "../../chrome/src/themes";
@@ -117,6 +118,7 @@ export type Framebound = {
 		},
 	];
 	updateTheme: [ThemeDefinition];
+	updateErrorLanguage: [ErrorPageCopy];
 };
 
 export type InjectScramjetInit = {

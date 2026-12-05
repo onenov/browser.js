@@ -3,6 +3,7 @@ ignoredBuiltDependencies:
 
 packages:
   - "packages/chrome"
+  - "packages/mcp"
   - "packages/cdp"
   - "packages/devtools"
   - "packages/sandbox"

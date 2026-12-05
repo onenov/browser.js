@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { css, type FC } from "dreamland/core";
 import type { Tab } from "../Tab/Tab";
 import { Favicon } from "@components/Favicon";
@@ -8,10 +9,10 @@ export function HistoryPage(this: FC<{ tab: Tab }, { query: string }>) {
 	return (
 		<div>
 			<nav>
-				<h1>History</h1>
+				<h1>{t("History")}</h1>
 				<input
-					aria-label="Search history"
-					placeholder="Search history"
+					aria-label={t("Search history")}
+					placeholder={t("Search history")}
 					value={use(this.query)}
 				/>
 				<button
@@ -20,7 +21,7 @@ export function HistoryPage(this: FC<{ tab: Tab }, { query: string }>) {
 						(entries) => entries.length === 0
 					)}
 				>
-					Clear browsing history
+					{t("Clear browsing history")}
 				</button>
 			</nav>
 			<ul class="entries">
@@ -49,16 +50,18 @@ export function HistoryPage(this: FC<{ tab: Tab }, { query: string }>) {
 										<span class="url">{entry.url.hostname}</span>
 									</button>
 									<button
-										aria-label={`Remove ${entry.title || entry.url.href} from history`}
+										aria-label={t("Remove {title} from history", {
+											title: entry.title || entry.url.href,
+										})}
 										on:click={() => profileService.removeHistoryEntry(entry)}
 									>
-										Remove
+										{t("Remove")}
 									</button>
 								</li>
 							))
 						) : (
 							<li class="empty">
-								{term ? "No matching history" : "No browsing history yet"}
+								{term ? t("No matching history") : t("No browsing history yet")}
 							</li>
 						);
 					}

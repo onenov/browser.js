@@ -1,3 +1,4 @@
+import { bindText } from "../../i18n/bind";
 import { css, type FC } from "dreamland/core";
 import type { Tab } from "../../Tab/Tab";
 import {
@@ -463,7 +464,7 @@ export function Sidebar(
 		<div
 			id="tabstrip"
 			role="tablist"
-			aria-label="Browser tabs"
+			aria-label={bindText("Browser tabs")}
 			aria-orientation="vertical"
 			this={use(this.container)}
 			on:auxclick={createMiddleClickCloseHandler(
@@ -482,8 +483,8 @@ export function Sidebar(
 			<div class="extra after" this={use(this.afterEl)}>
 				<button
 					class="new-tab"
-					aria-label="New tab"
-					title="New tab"
+					aria-label={bindText("New tab")}
+					title={bindText("New tab")}
 					on:click={this.addTab}
 				>
 					<Icon icon={iconAdd} />

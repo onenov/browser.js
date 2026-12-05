@@ -1,3 +1,4 @@
+import { errorPageCopy } from "../i18n";
 import {
 	defaultConfig,
 	defaultConfigDev,
@@ -105,7 +106,8 @@ class ProxyFrameContext {
 	windowproxy: Window | null = null;
 	constructor(
 		public controller: Controller,
-		public id: string
+		public id: string,
+		public readonly isErrorPage = false
 	) {
 		let tab: Tab | null = null;
 		this.rpc = new RpcHelper<Chromebound, Framebound>(
@@ -313,7 +315,7 @@ function escapeHtml(text: string): string {
 
 export function renderErrorPage(controller: Controller, error: Error): string {
 	const contextId = "context-" + makeId();
-	let frameContext = new ProxyFrameContext(controller, contextId);
+	let frameContext = new ProxyFrameContext(controller, contextId, true);
 	contexts.push(frameContext);
 
 	const theme = getActiveTheme(settingsService.settings);
@@ -337,6 +339,7 @@ export function renderErrorPage(controller: Controller, error: Error): string {
 				message: ${JSON.stringify(error.message)},
 				stack: ${JSON.stringify(error.stack)},
 				theme: ${JSON.stringify(theme)},
+				copy: ${JSON.stringify(errorPageCopy())},
 			});
 		</script>
 	`;
@@ -508,23 +511,14 @@ function isDownload(
 	responseHeaders: ScramjetHeaders,
 	destination: string
 ): boolean {
-	if (["document", "iframe"].includes(destination)) {
-		const header = responseHeaders.get("content-disposition");
-		if (header) {
-			if (header === "inline") {
-				return false; // force it to show in browser
-			} else {
-				return true;
-			}
-		} else {
-			const contentType = responseHeaders.get("content-type");
-			if (contentType && !isInlineDisplayableMimeType(contentType)) {
-				return true;
-			}
-		}
+	if (destination !== "document" && destination !== "iframe") return false;
+	const disposition = responseHeaders.get("content-disposition");
+	if (disposition) {
+		const type = disposition.split(";", 1)[0].trim().toLowerCase();
+		return type !== "inline";
 	}
-
-	return false;
+	const contentType = responseHeaders.get("content-type");
+	return !!contentType && !isInlineDisplayableMimeType(contentType);
 }
 async function makeWasmResponse() {
 	if (!wasmPayload) {
@@ -627,7 +621,7 @@ export async function handlefetch(
 
 		downloadsService.startDownload({
 			filename,
-			url: unrewriteUrl(data.rawUrl, { prefix: controller.prefix } as any),
+			url: unrewriteUrl(data.rawUrl, controller.fetchHandler.context),
 			type:
 				fetchresponse.headers.get("content-type") || "application/octet-stream",
 			length: parseInt(length),

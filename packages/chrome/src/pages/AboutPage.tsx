@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { css, type FC } from "dreamland/core";
 import type { Tab } from "../Tab/Tab";
 import { versionInfo } from "@mercuryworkshop/scramjet/bundled";
@@ -8,7 +9,7 @@ export function AboutPage(this: FC<{ tab: Tab }>) {
 		<div>
 			<div class="main">
 				<h1>{PRODUCT_FULLNAME}</h1>
-				Scramjet Version: {versionInfo.version} ({versionInfo.build})
+				{t("Scramjet Version:")} {versionInfo.version} ({versionInfo.build})
 			</div>
 		</div>
 	);

@@ -83,7 +83,7 @@ export class Controller {
 					{
 						status: 500,
 						statusText: "Internal Server Error",
-						headers: [["Content-Type", "text/html"]],
+						headers: [["Content-Type", "text/html; charset=utf-8"]],
 						body: renderErrorPage(this, e),
 					},
 					[],
