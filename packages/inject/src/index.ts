@@ -47,8 +47,7 @@ function $injectLoad(init: InjectScramjetInit) {
 	delete (self as any).WASM;
 	setWasm(wasm);
 
-	if (typeof window !== "undefined" && chromeframe)
-		listenForDocumentActions(chromeframe);
+	if (typeof window !== "undefined" && chromeframe) listenForDocumentActions(chromeframe);
 
 	const context = new ExecutionContextWrapper(self, init);
 	console.log("Execution Context Created", self);

@@ -15,13 +15,13 @@
 
 ```json
 {
-	"mcpServers": {
-		"browserjs": {
-			"type": "http",
-			"url": "https://browser.example.com/mcp",
-			"headers": { "Authorization": "Bearer <访问令牌>" }
-		}
-	}
+  "mcpServers": {
+    "browserjs": {
+      "type": "http",
+      "url": "https://browser.example.com/mcp",
+      "headers": { "Authorization": "Bearer <访问令牌>" }
+    }
+  }
 }
 ```
 
@@ -46,12 +46,12 @@ reverse_proxy @browser_mcp 127.0.0.1:6769
 
 ## 工具
 
-| 工具                                | 用途                                                      |
-| ----------------------------------- | --------------------------------------------------------- |
-| `tabs_list`、`tabs_search`          | 列出、搜索当前窗口的内层标签                              |
+| 工具 | 用途 |
+| --- | --- |
+| `tabs_list`、`tabs_search` | 列出、搜索当前窗口的内层标签 |
 | `tab_open`、`tab_show`、`tab_close` | 打开、选择、关闭标签。默认后台打开，可指定 `select: true` |
-| `page_navigate`、`page_history`     | 访问 HTTP(S) 地址，后退、前进或刷新                       |
-| `page_read`、`page_snapshot`        | 获取可见文本，列出控件及引用                              |
-| `page_click`、`page_fill`           | 以最新快照里的引用点击控件或填写文本框                    |
+| `page_navigate`、`page_history` | 访问 HTTP(S) 地址，后退、前进或刷新 |
+| `page_read`、`page_snapshot` | 获取可见文本，列出控件及引用 |
+| `page_click`、`page_fill` | 以最新快照里的引用点击控件或填写文本框 |
 
 标签操作适用于普通网页。内容操作支持内置新标签页，以及在原始 HTML 中声明 `<html data-browserjs-mcp="allow">` 的网站。自有网站可直接在模板上添加此属性。设置页和其他管理页面仅提供标签操作。每次获取快照都会更新引用，页面导航或节点移除后需重新获取。点击、填写通过 DOM 事件完成，要求真实用户手势的浏览器功能需要用户在页面操作。

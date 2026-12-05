@@ -1,11 +1,4 @@
-import {
-	canPair,
-	connect,
-	disconnect,
-	copyCredential,
-	endpoint,
-	pairing,
-} from "../mcp";
+import { canPair, connect, disconnect, copyCredential, endpoint, pairing } from "../mcp";
 import { isLanguage, languageNames, localizeName, t } from "../i18n";
 import { css, type FC } from "dreamland/core";
 import type { Tab } from "../Tab/Tab";
@@ -919,53 +912,18 @@ export function SettingsPage(
 						.and(
 							<div class="settings-tab">
 								<section class="setting-section">
-									<div class="section-header">
-										<h2>{t("MCP remote control")}</h2>
-									</div>
+									<div class="section-header"><h2>{t("MCP remote control")}</h2></div>
 									<div class="section-content">
-										<p>
-											{t("Pair this window to let a client control its tabs.")}
-										</p>
+										<p>{t("Pair this window to let a client control its tabs.")}</p>
 										<code>{endpoint}</code>
-										{!canPair && (
-											<p>
-												{t(
-													"Open Browser.js directly in a secure window with site isolation enabled."
-												)}
-											</p>
-										)}
-										<p role="status">
-											{use(pairing.status).map((status) =>
-												t(pairingLabels[status])
-											)}
-										</p>
-										{use(pairing.status).map((status) =>
-											status === "connected" || status === "connecting" ? (
-												<Button on:click={() => disconnect()}>
-													{t("Disconnect window")}
-												</Button>
-											) : (
-												<Button disabled={!canPair} on:click={() => connect()}>
-													{t("Pair window")}
-												</Button>
-											)
-										)}
-										{use(pairing.status).map((status) =>
-											status === "connected" ? (
-												<Button on:click={() => void copyCredential()}>
-													{use(pairing.copied).map((done) =>
-														done ? t("Copied!") : t("Copy bearer token")
-													)}
-												</Button>
-											) : null
-										)}
-										{use(pairing.copyFailed).map((failed) =>
-											failed ? (
-												<p role="alert">
-													{t("Allow clipboard access and try again.")}
-												</p>
-											) : null
-										)}
+										{!canPair && <p>{t("Open Browser.js directly in a secure window with site isolation enabled.")}</p>}
+										<p role="status">{use(pairing.status).map(status => t(pairingLabels[status]))}</p>
+										{use(pairing.status).map(status => status === "connected" || status === "connecting"
+											? <Button on:click={() => disconnect()}>{t("Disconnect window")}</Button>
+											: <Button disabled={!canPair} on:click={() => connect()}>{t("Pair window")}</Button>)}
+										{use(pairing.status).map(status => status === "connected" ?
+											<Button on:click={() => void copyCredential()}>{use(pairing.copied).map(done => done ? t("Copied!") : t("Copy bearer token"))}</Button> : null)}
+										{use(pairing.copyFailed).map(failed => failed ? <p role="alert">{t("Allow clipboard access and try again.")}</p> : null)}
 									</div>
 								</section>
 								<section class="setting-section">

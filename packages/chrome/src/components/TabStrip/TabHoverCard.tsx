@@ -24,11 +24,7 @@ export function TabHoverCard(
 						></div>
 					) : (
 						use(tab.screenshot).and(
-							<img
-								alt={bindText("Tab screenshot")}
-								src={tab.screenshot}
-								class="img"
-							/>
+							<img alt={bindText("Tab screenshot")} src={tab.screenshot} class="img" />
 						)
 					)}
 				</>
